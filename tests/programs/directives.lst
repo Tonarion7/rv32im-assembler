@@ -1,0 +1,137 @@
+; rvasm listing — directives.s
+; .text 00010000 ~ 00010098 (152 B)
+; .data 000100A0 ~ 0001010D (109 B)
+; .bss  00010110 ~ 000101A4 (148 B, 파일에 없음)
+;
+; 주소      기계어     실제 명령                         | 원본 소스
+
+                                                       | # directives.s — 지시어 11개, 식, 문자 상수, 미리 정의된 심볼, .bss 검증
+                                                       |         .equ    LEDR,    0xFF200000
+                                                       |         .equ    IRQ,     16
+                                                       |         .equ    MASK,    (1 << IRQ) | (1 << 18)
+                                                       |         .equ    N,       3
+                                                       |         .equ    LEN,     N * 4 + 1          # 13
+                                                       |         .equ    TWICE,   LEN * 2
+                                                       |         .equ    LATER,   AFTER + 1          # 뒤에서 정의되는 .equ 참조
+                                                       |         .equ    AFTER,   0b1010
+                                                       |         .globl  _start, task_a
+00010000  00040137   lui    sp, 0x40                   | _start: li      sp, _stack_top
+00010004  00010113   addi   sp, sp, 0                  |
+00010008  000502B7   lui    t0, 0x50                   |         li      t0, MASK
+0001000C  00028293   addi   t0, t0, 0                  |
+00010010  80000337   lui    t1, 0x80000                |         li      t1, 0x80000000 | IRQ
+00010014  01030313   addi   t1, t1, 16                 |
+00010018  FA900393   addi   t2, zero, -87              |         li      t2, -'a' + 10
+0001001C  00B00E13   addi   t3, zero, 11               |         li      t3, LATER
+00010020  01A00E93   addi   t4, zero, 26               |         li      t4, TWICE
+00010024  00000517   auipc  a0, 0x0                    |         la      a0, table
+00010028  07C50513   addi   a0, a0, 124                |
+0001002C  00000597   auipc  a1, 0x0                    |         la      a1, _data_start
+00010030  07458593   addi   a1, a1, 116                |
+00010034  00000617   auipc  a2, 0x0                    |         la      a2, _bss_start
+00010038  0DC60613   addi   a2, a2, 220                |
+0001003C  00000697   auipc  a3, 0x0                    |         la      a3, _bss_end
+00010040  16868693   addi   a3, a3, 360                |
+00010044  00000717   auipc  a4, 0x0                    |         la      a4, buf
+00010048  0CC70713   addi   a4, a4, 204                |
+0001004C  00000797   auipc  a5, 0x0                    |         la      a5, tcb
+00010050  14478793   addi   a5, a5, 324                |
+00010054  00010837   lui    a6, 0x10                   |         li      a6, TEXT_START
+00010058  00080813   addi   a6, a6, 0                  |
+0001005C  00C12283   lw     t0, 12(sp)                 |         lw      t0, LEN - 1(sp)
+00010060  03028293   addi   t0, t0, 48                 |         addi    t0, t0, '0'
+00010064  FD028293   addi   t0, t0, -48                |         addi    t0, t0, -'0'
+00010068  02C00293   addi   t0, zero, 44               |         li      t0, ','
+0001006C  02300293   addi   t0, zero, 35               |         li      t0, '#'             # 문자 상수 안의 # 는 주석이 아님
+00010070  00A00293   addi   t0, zero, 10               |         li      t0, '\n'
+00010074  05C00293   addi   t0, zero, 92               |         li      t0, '\\'
+00010078  02000293   addi   t0, zero, 32               |         li      t0, ' '
+0001007C  00000013   addi   zero, zero, 0              | task_a: nop
+00010080  00000013   addi   zero, zero, 0              | task_b: nop
+00010084  FF9FF06F   jal    zero, 0x1007c              | task_c: j       task_a
+00010088  11                                           |         .byte   0x11                # text 안의 .byte -> .align 2 로 정렬 회복
+00010089  00 00 00                                     |         .align  2
+0001008C                                               | after_align:
+0001008C  00000013   addi   zero, zero, 0              |         nop
+                                                       |         .data
+00010098  00000000   (패딩)                              |
+0001009C  00000000   (패딩)                              |
+000100A0  0001007C                                     | table:  .word   task_a, task_b, task_c   # 점프 테이블 (라벨 = 주소)
+000100A4  00010080                                     |
+000100A8  00010084                                     |
+000100AC  00000003                                     | ntask:  .word   N
+000100B0  01 00 01 FF                                    | flags:  .byte   1, 0, 1, 255, -128, 'Z'
+000100B4  80 5A                                        |
+000100B6  64 00 FA 00                                    | period: .half   100, 250, 65535, -32768  # 정렬 안 됨 (경고)
+000100BA  FF FF 00 80                                    |
+000100BE  72 74 6F 73                                    | name:   .asciz  "rtos"
+000100C2  00                                           |
+000100C3  61 09 62 0A                                    | esc:    .ascii  "a\tb\n\0\\\"#,", "x"
+000100C7  00 5C 22 23                                    |
+000100CB  2C 78                                        |
+000100CD  ED 95 9C EA                                    |         .asciz  "한글"
+000100D1  B8 80 00                                     |
+000100D4                                               |         .align  2
+000100D4  0000002A                                     | value:  .word   42, -1, 0xFFFFFFFF, -2147483648, LEDR, MASK
+000100D8  FFFFFFFF                                     |
+000100DC  FFFFFFFF                                     |
+000100E0  80000000                                     |
+000100E4  FF200000                                     |
+000100E8  00050000                                     |
+000100EC  000100A0                                     | addrs:  .word   _data_start, _bss_start, _bss_end, _stack_top, TEXT_START
+000100F0  00010110                                     |
+000100F4  000101A4                                     |
+000100F8  00040000                                     |
+000100FC  00010000                                     |
+00010100  00 00 00 00                                    |         .space  5
+00010104  00                                           |
+00010105  00 00 00                                     |         .align  3
+00010108  12345678                                     | dbl:    .word   0x12345678
+                                                       |         .text                       # text 로 다시 (이어 붙인다)
+00010090  00150513   addi   a0, a0, 1                  | more:   addi    a0, a0, 1
+00010094  00008067   jalr   zero, 0(ra)                |         ret
+                                                       |         .data
+0001010C  AA                                           | tail:   .byte   0xAA
+                                                       |         .bss
+00010110                                               |         .align  4
+00010110  (bss 128B)                                    | buf:    .space  128
+00010190  (bss 13B)                                    | tcb:    .space  LEN
+0001019D  (bss 3B)                                     |         .align  2
+000101A0  (bss 4B)                                     | end_b:  .space  4
+
+SYMBOLS
+이름                   값         영역
+_start               00010000  T G
+task_a               0001007C  T G
+task_b               00010080  T
+task_c               00010084  T
+after_align          0001008C  T
+more                 00010090  T
+table                000100A0  D
+ntask                000100AC  D
+flags                000100B0  D
+period               000100B6  D
+name                 000100BE  D
+esc                  000100C3  D
+value                000100D4  D
+addrs                000100EC  D
+dbl                  00010108  D
+tail                 0001010C  D
+buf                  00010110  B
+tcb                  00010190  B
+end_b                000101A0  B
+AFTER                0000000A  =
+IRQ                  00000010  =
+LATER                0000000B  =
+LEDR                 FF200000  =
+LEN                  0000000D  =
+MASK                 00050000  =
+N                    00000003  =
+TWICE                0000001A  =
+
+; 미리 정의된 심볼
+TEXT_START           00010000  =
+_data_start          000100A0  =
+_bss_start           00010110  =
+_bss_end             000101A4  =
+_stack_top           00040000  =

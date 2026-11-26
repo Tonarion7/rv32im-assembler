@@ -1,0 +1,182 @@
+; rvasm listing — all_insns.s
+; .text 00010000 ~ 00010228 (552 B)
+; .data 00010230 ~ 00010230 (0 B)
+; .bss  00010230 ~ 00010230 (0 B, 파일에 없음)
+;
+; 주소      기계어     실제 명령                         | 원본 소스
+
+                                                       | # all_insns.s — CPU 명령 56개 + 가상 명령 전부를 한 번 이상 쓰는 검증용 프로그램
+                                                       | # (실행용이 아니라 인코딩 비교용. LLVM 결과와 바이트 단위로 비교한다)
+                                                       |         .equ    NEG,    -2048
+                                                       |         .equ    POS,    2047
+                                                       |         .equ    BIG,    0x12345FFF
+                                                       |         .text
+                                                       |         .globl  _start
+00010000                                               | _start:
+                                                       | # ---- R-type 18 ----
+00010000  003100B3   add    ra, sp, gp                 |         add     x1, x2, x3
+00010004  40B502B3   sub    t0, a0, a1                 |         sub     t0, a0, a1
+00010008  011F9DB3   sll    s11, t6, a7                |         sll     s11, t6, a7
+0001000C  003120B3   slt    ra, sp, gp                 |         slt     ra, sp, gp
+00010010  00733233   sltu   tp, t1, t2                 |         sltu    tp, t1, t2
+00010014  00C4C433   xor    s0, s1, a2                 |         xor     s0, s1, a2
+00010018  00E6D433   srl    s0, a3, a4                 |         srl     fp, a3, a4
+0001001C  412857B3   sra    a5, a6, s2                 |         sra     a5, a6, s2
+00010020  015A69B3   or     s3, s4, s5                 |         or      s3, s4, s5
+00010024  018BFB33   and    s6, s7, s8                 |         and     s6, s7, s8
+00010028  03CD0CB3   mul    s9, s10, t3                |         mul     s9, s10, t3
+0001002C  03FF1EB3   mulh   t4, t5, t6                 |         mulh    t4, t5, t6
+00010030  03DF2FB3   mulhsu t6, t5, t4                 |         mulhsu  x31, x30, x29
+00010034  02103033   mulhu  zero, zero, ra             |         mulhu   zero, x0, x1
+00010038  02C5C533   div    a0, a1, a2                 |         div     a0, a1, a2
+0001003C  02F756B3   divu   a3, a4, a5                 |         divu    a3, a4, a5
+00010040  0258E833   rem    a6, a7, t0                 |         rem     a6, a7, t0
+00010044  02C57533   remu   a0, a0, a2                 |         remu    a0, a0, a2
+                                                       | # ---- I-type 산술 9 ----
+00010048  FF010113   addi   sp, sp, -16                |         addi    sp, sp, -16
+0001004C  80028293   addi   t0, t0, -2048              |         addi    t0, t0, NEG
+00010050  7FF28293   addi   t0, t0, 2047               |         addi    t0, t0, POS
+00010054  FFF3A313   slti   t1, t2, -1                 |         slti    t1, t2, -1
+00010058  0013B313   sltiu  t1, t2, 1                  |         sltiu   t1, t2, 1
+0001005C  FFF54513   xori   a0, a0, -1                 |         xori    a0, a0, -1
+00010060  7FF56513   ori    a0, a0, 2047               |         ori     a0, a0, 0x7FF
+00010064  1FF57513   andi   a0, a0, 511                |         andi    a0, a0, 0x1FF
+00010068  00029293   slli   t0, t0, 0                  |         slli    t0, t0, 0
+0001006C  01F29293   slli   t0, t0, 31                 |         slli    t0, t0, 31
+00010070  01035313   srli   t1, t1, 16                 |         srli    t1, t1, 16
+00010074  41F3D393   srai   t2, t2, 31                 |         srai    t2, t2, 31
+                                                       | # ---- 로드 5 + jalr ----
+00010078  80010283   lb     t0, -2048(sp)              |         lb      t0, -2048(sp)
+0001007C  7FF11283   lh     t0, 2047(sp)               |         lh      t0, 2047(sp)
+00010080  00C12083   lw     ra, 12(sp)                 |         lw      ra, 12(sp)
+00010084  00052283   lw     t0, 0(a0)                  |         lw      t0, (a0)
+00010088  00054283   lbu    t0, 0(a0)                  |         lbu     t0, 0(a0)
+0001008C  0025D303   lhu    t1, 2(a1)                  |         lhu     t1, 2(a1)
+00010090  00008067   jalr   zero, 0(ra)                |         jalr    x0, 0(ra)
+00010094  004280E7   jalr   ra, 4(t0)                  |         jalr    ra, 4(t0)
+00010098  000300E7   jalr   ra, 0(t1)                  |         jalr    t1
+0001009C  FFC380E7   jalr   ra, -4(t2)                 |         jalr    ra, t2, -4
+                                                       | # ---- S 3 ----
+000100A0  FE510FA3   sb     t0, -1(sp)                 |         sb      t0, -1(sp)
+000100A4  00611123   sh     t1, 2(sp)                  |         sh      t1, 2(sp)
+000100A8  00512423   sw     t0, 8(sp)                  |         sw      t0, 8(sp)
+000100AC  80142023   sw     ra, -2048(s0)              |         sw      ra, -2048(s0)
+000100B0  7EA5AFA3   sw     a0, 2047(a1)               |         sw      a0, 2047(a1)
+                                                       | # ---- B 6 (전방/후방) ----
+000100B4  00B50C63   beq    a0, a1, 0x100cc            | back:   beq     a0, a1, fwd
+000100B8  FE051EE3   bne    a0, zero, 0x100b4          |         bne     a0, x0, back
+000100BC  0062C863   blt    t0, t1, 0x100cc            |         blt     t0, t1, fwd
+000100C0  FE62DAE3   bge    t0, t1, 0x100b4            |         bge     t0, t1, back
+000100C4  00946463   bltu   s0, s1, 0x100cc            |         bltu    s0, s1, fwd
+000100C8  FE9476E3   bgeu   s0, s1, 0x100b4            |         bgeu    s0, s1, back
+000100CC                                               | fwd:
+                                                       | # ---- U 2 · J 1 · 시스템 3 ----
+000100CC  FF2002B7   lui    t0, 0xff200                |         lui     t0, 0xFF200
+000100D0  000002B7   lui    t0, 0x0                    |         lui     t0, 0
+000100D4  FFFFF2B7   lui    t0, 0xfffff                |         lui     t0, 0xFFFFF
+000100D8  00000317   auipc  t1, 0x0                    |         auipc   t1, 0
+000100DC  12345317   auipc  t1, 0x12345                |         auipc   t1, 0x12345
+000100E0  144000EF   jal    ra, 0x10224                |         jal     ra, func
+000100E4  FD1FF06F   jal    zero, 0x100b4              |         jal     x0, back
+000100E8  13C000EF   jal    ra, 0x10224                |         jal     func
+000100EC  00000073   ecall                             |         ecall
+000100F0  00100073   ebreak                            |         ebreak
+000100F4  0FF0000F   fence                             |         fence
+                                                       | # ---- CSR 6 + mret + wfi ----
+000100F8  30529073   csrrw  zero, mtvec, t0            |         csrrw   x0, mtvec, t0
+000100FC  300022F3   csrrs  t0, mstatus, zero          |         csrrs   t0, mstatus, x0
+00010100  3043B373   csrrc  t1, mie, t2                |         csrrc   t1, mie, t2
+00010104  340FD073   csrrwi zero, mscratch, 31         |         csrrwi  x0, mscratch, 31
+00010108  30046073   csrrsi zero, mstatus, 8           |         csrrsi  x0, mstatus, 8
+0001010C  34407573   csrrci a0, mip, 0                 |         csrrci  a0, mip, 0
+00010110  34102573   csrrs  a0, mepc, zero             |         csrrs   a0, mepc, x0
+00010114  34202573   csrrs  a0, mcause, zero           |         csrrs   a0, mcause, x0
+00010118  34302573   csrrs  a0, mtval, zero            |         csrrs   a0, mtval, x0
+0001011C  F1402573   csrrs  a0, mhartid, zero          |         csrrs   a0, mhartid, x0
+00010120  30002573   csrrs  a0, mstatus, zero          |         csrrs   a0, 0x300, x0
+00010124  F14615F3   csrrw  a1, mhartid, a2            |         csrrw   a1, 0xF14, a2
+00010128  30200073   mret                              |         mret
+0001012C  10500073   wfi                               |         wfi
+                                                       | # ---- 가상 명령 ----
+00010130  00000513   addi   a0, zero, 0                |         li      a0, 0
+00010134  FFF00513   addi   a0, zero, -1               |         li      a0, -1
+00010138  7FF00513   addi   a0, zero, 2047             |         li      a0, 2047
+0001013C  80000513   addi   a0, zero, -2048            |         li      a0, -2048
+00010140  00001537   lui    a0, 0x1                    |         li      a0, 2048
+00010144  80050513   addi   a0, a0, -2048              |
+00010148  FFFFF537   lui    a0, 0xfffff                |         li      a0, -2049
+0001014C  7FF50513   addi   a0, a0, 2047               |
+00010150  123462B7   lui    t0, 0x12346                |         li      t0, BIG
+00010154  FFF28293   addi   t0, t0, -1                 |
+00010158  800002B7   lui    t0, 0x80000                |         li      t0, 0x80000000
+0001015C  00028293   addi   t0, t0, 0                  |
+00010160  FFF00293   addi   t0, zero, -1               |         li      t0, 0xFFFFFFFF
+00010164  800002B7   lui    t0, 0x80000                |         li      t0, 0x7FFFF800
+00010168  80028293   addi   t0, t0, -2048              |
+0001016C  800002B7   lui    t0, 0x80000                |         li      t0, 0x7FFFFFFF
+00010170  FFF28293   addi   t0, t0, -1                 |
+00010174  000012B7   lui    t0, 0x1                    |         li      t0, 0x00001000
+00010178  00028293   addi   t0, t0, 0                  |
+0001017C  FF2002B7   lui    t0, 0xff200                |         li      t0, 0xFF200000
+00010180  00028293   addi   t0, t0, 0                  |
+00010184  04100513   addi   a0, zero, 65               |         li      a0, 'A'
+00010188  00040137   lui    sp, 0x40                   |         li      sp, _stack_top
+0001018C  00010113   addi   sp, sp, 0                  |
+00010190  000102B7   lui    t0, 0x10                   |         li      t0, func
+00010194  22428293   addi   t0, t0, 548                |
+00010198  00000517   auipc  a0, 0x0                    |         la      a0, func
+0001019C  08C50513   addi   a0, a0, 140                |
+000101A0  00000597   auipc  a1, 0x0                    |         la      a1, back
+000101A4  F1458593   addi   a1, a1, -236               |
+000101A8  00000617   auipc  a2, 0x0                    |         la      a2, _start
+000101AC  E5860613   addi   a2, a2, -424               |
+000101B0  00058513   addi   a0, a1, 0                  |         mv      a0, a1
+000101B4  00000013   addi   zero, zero, 0              |         nop
+000101B8  FFF34293   xori   t0, t1, -1                 |         not     t0, t1
+000101BC  406002B3   sub    t0, zero, t1               |         neg     t0, t1
+000101C0  0015B513   sltiu  a0, a1, 1                  |         seqz    a0, a1
+000101C4  00B03533   sltu   a0, zero, a1               |         snez    a0, a1
+000101C8  0005A533   slt    a0, a1, zero               |         sltz    a0, a1
+000101CC  00B02533   slt    a0, zero, a1               |         sgtz    a0, a1
+000101D0  EE5FF06F   jal    zero, 0x100b4              |         j       back
+000101D4  00028067   jalr   zero, 0(t0)                |         jr      t0
+000101D8  04C000EF   jal    ra, 0x10224                |         call    func
+000101DC  0480006F   jal    zero, 0x10224              |         tail    func
+000101E0  EC050AE3   beq    a0, zero, 0x100b4          |         beqz    a0, back
+000101E4  02051263   bne    a0, zero, 0x10208          |         bnez    a0, fwd2
+000101E8  ECA056E3   bge    zero, a0, 0x100b4          |         blez    a0, back
+000101EC  00055E63   bge    a0, zero, 0x10208          |         bgez    a0, fwd2
+000101F0  EC0542E3   blt    a0, zero, 0x100b4          |         bltz    a0, back
+000101F4  00A04A63   blt    zero, a0, 0x10208          |         bgtz    a0, fwd2
+000101F8  EAA5CEE3   blt    a1, a0, 0x100b4            |         bgt     a0, a1, back
+000101FC  00A5D663   bge    a1, a0, 0x10208            |         ble     a0, a1, fwd2
+00010200  EAA5EAE3   bltu   a1, a0, 0x100b4            |         bgtu    a0, a1, back
+00010204  00A5F263   bgeu   a1, a0, 0x10208            |         bleu    a0, a1, fwd2
+00010208                                               | fwd2:
+00010208  342022F3   csrrs  t0, mcause, zero           |         csrr    t0, mcause
+0001020C  30529073   csrrw  zero, mtvec, t0            |         csrw    mtvec, t0
+00010210  3042A073   csrrs  zero, mie, t0              |         csrs    mie, t0
+00010214  3042B073   csrrc  zero, mie, t0              |         csrc    mie, t0
+00010218  3402D073   csrrwi zero, mscratch, 5          |         csrwi   mscratch, 5
+0001021C  30046073   csrrsi zero, mstatus, 8           |         csrsi   mstatus, 8
+00010220  30047073   csrrci zero, mstatus, 8           |         csrci   mstatus, 8
+00010224                                               | func:
+00010224  00008067   jalr   zero, 0(ra)                |         ret
+
+SYMBOLS
+이름                   값         영역
+_start               00010000  T G
+back                 000100B4  T
+fwd                  000100CC  T
+fwd2                 00010208  T
+func                 00010224  T
+BIG                  12345FFF  =
+NEG                  FFFFF800  =
+POS                  000007FF  =
+
+; 미리 정의된 심볼
+TEXT_START           00010000  =
+_data_start          00010230  =
+_bss_start           00010230  =
+_bss_end             00010230  =
+_stack_top           00040000  =

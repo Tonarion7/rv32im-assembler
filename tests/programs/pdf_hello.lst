@@ -1,0 +1,46 @@
+; rvasm listing — pdf_hello.s
+; .text 00010000 ~ 0001002C (44 B)
+; .data 00010030 ~ 0001003A (10 B)
+; .bss  00010040 ~ 000100C0 (128 B, 파일에 없음)
+;
+; 주소      기계어     실제 명령                         | 원본 소스
+
+                                                       | # PDF ".text .data .bss" 슬라이드 예제 (puts 본체는 채워 넣음)
+                                                       |         .text
+00010000  00040137   lui    sp, 0x40                   | _start: li      sp, _stack_top
+00010004  00010113   addi   sp, sp, 0                  |
+00010008  00000517   auipc  a0, 0x0                    |         la      a0, msg
+0001000C  02850513   addi   a0, a0, 40                 |
+00010010  008000EF   jal    ra, 0x10018                |         call    puts
+00010014  0000006F   jal    zero, 0x10014              | halt:   j       halt
+                                                       |         .data
+0001002C  00000000   (패딩)                              |
+00010030  68 65 6C 6C                                    | msg:    .asciz "hello"
+00010034  6F 00                                        |
+00010036  00000000                                     | count:  .word    0
+                                                       |         .bss
+00010040  (bss 128B)                                    | buf:    .space 128
+                                                       |         .text             # 다시 text 로
+00010018  00054283   lbu    t0, 0(a0)                  | puts:   lbu     t0, 0(a0)
+0001001C  00028663   beq    t0, zero, 0x10028          |         beqz    t0, puts_done
+00010020  00150513   addi   a0, a0, 1                  |         addi    a0, a0, 1
+00010024  FF5FF06F   jal    zero, 0x10018              |         j       puts
+00010028                                               | puts_done:
+00010028  00008067   jalr   zero, 0(ra)                |         ret
+
+SYMBOLS
+이름                   값         영역
+_start               00010000  T
+halt                 00010014  T
+puts                 00010018  T
+puts_done            00010028  T
+msg                  00010030  D
+count                00010036  D
+buf                  00010040  B
+
+; 미리 정의된 심볼
+TEXT_START           00010000  =
+_data_start          00010030  =
+_bss_start           00010040  =
+_bss_end             000100C0  =
+_stack_top           00040000  =
